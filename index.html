@@ -1,160 +1,489 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#111827">
   <title>Amigo Secreto</title>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
-    :root { color-scheme: dark; --bg:#0b1020; --panel:#151d31; --muted:#9aa8bf; --text:#f4f7fb; --accent:#a78bfa; --line:#29344d; }
-    * { box-sizing:border-box }
-    body { margin:0; min-height:100vh; padding:32px 16px; display:grid; place-items:center; background:radial-gradient(ellipse at top,#20294a 0,#0b1020 55%); color:var(--text); font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif }
-    main { width:min(100%,560px) }
-    .brand { text-align:center; margin-bottom:24px }
-    .mark { display:inline-grid; place-items:center; width:58px;height:58px;border-radius:18px;background:#29234a;color:#d9ccff;font-size:28px;margin-bottom:12px }
-    h1 { margin:0;font-size:clamp(28px,6vw,38px);letter-spacing:-1px }
-    .sub { color:var(--muted);margin:7px 0 0 }
-    .panel { background:rgba(21,29,49,.96);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 22px 70px #0005 }
-    label { display:block;font-weight:650;margin:0 0 9px }
-    select,button { width:100%;font:inherit;border-radius:12px;padding:14px 15px }
-    select { background:#0e1628;color:var(--text);border:1px solid #3a4762;outline:none }
-    button { border:0;background:var(--accent);color:#17112a;font-weight:750;cursor:pointer;margin-top:16px;transition:filter .15s,transform .15s }
-    button:hover { filter:brightness(1.08) }
-    button:active { transform:translateY(1px) }
-    button:disabled { opacity:.55;cursor:not-allowed }
-    .hint,.status { color:var(--muted);font-size:14px }
-    .hint { margin:10px 0 0 }
-    .status { margin-top:17px;min-height:22px }
-    .result { text-align:center;padding:22px 8px 8px }
-    .result .eyebrow { color:#c4b5fd;text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:800 }
-    .result .name { font-size:clamp(34px,9vw,52px);font-weight:850;letter-spacing:-1.5px;margin:10px 0 5px;overflow-wrap:anywhere }
-    .result p { color:var(--muted);margin:0 }
-    .divider { height:1px;background:var(--line);margin:22px 0 }
-    .remaining-title { font-size:14px;font-weight:700;margin:0 0 10px }
-    .chips { display:flex;flex-wrap:wrap;gap:8px }
-    .chip { padding:6px 10px;border:1px solid #34415c;border-radius:999px;color:#c8d2e3;font-size:13px;background:#10182a }
-    .hidden { display:none!important }
-    .done { text-align:center;padding:12px 0 }
-    .done strong { display:block;font-size:22px;margin-bottom:6px }
-    footer { text-align:center;color:#71809a;font-size:12px;margin-top:18px }
-    .notice { background:#28213e;border:1px solid #59477e;border-radius:12px;padding:12px;color:#d9ccff;font-size:13px;margin-top:18px }
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #151d31;
+      --muted: #9aa8bf;
+      --text: #f4f7fb;
+      --accent: #a78bfa;
+      --line: #29344d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 32px 16px;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at top, #20294a 0, #0b1020 55%);
+      color: var(--text);
+      font: 16px/1.5 system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+
+    main {
+      width: min(100%, 560px);
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .mark {
+      display: inline-grid;
+      place-items: center;
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: #29234a;
+      color: #d9ccff;
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 6vw, 38px);
+      letter-spacing: -1px;
+    }
+
+    .sub {
+      color: var(--muted);
+      margin: 7px 0 0;
+    }
+
+    .panel {
+      background: rgba(21, 29, 49, .96);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow: 0 22px 70px #0005;
+    }
+
+    label {
+      display: block;
+      font-weight: 650;
+      margin: 0 0 9px;
+    }
+
+    select,
+    button {
+      width: 100%;
+      font: inherit;
+      border-radius: 12px;
+      padding: 14px 15px;
+    }
+
+    select {
+      background: #0e1628;
+      color: var(--text);
+      border: 1px solid #3a4762;
+      outline: none;
+    }
+
+    button {
+      border: 0;
+      background: var(--accent);
+      color: #17112a;
+      font-weight: 750;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: filter .15s, transform .15s;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .hint,
+    .status {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .hint {
+      margin: 10px 0 0;
+    }
+
+    .status {
+      margin-top: 17px;
+      min-height: 22px;
+    }
+
+    .result {
+      text-align: center;
+      padding: 22px 8px 8px;
+    }
+
+    .result .eyebrow {
+      color: #c4b5fd;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .result .name {
+      font-size: clamp(34px, 9vw, 52px);
+      font-weight: 850;
+      letter-spacing: -1.5px;
+      margin: 10px 0 5px;
+      overflow-wrap: anywhere;
+    }
+
+    .result p {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .done {
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .done strong {
+      display: block;
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    footer {
+      text-align: center;
+      color: #71809a;
+      font-size: 12px;
+      margin-top: 18px;
+    }
+
+    .notice {
+      background: #28213e;
+      border: 1px solid #59477e;
+      border-radius: 12px;
+      padding: 12px;
+      color: #d9ccff;
+      font-size: 13px;
+      margin-top: 18px;
+    }
   </style>
 </head>
+
 <body>
+
 <main>
+
   <header class="brand">
     <div class="mark">✦</div>
     <h1>Amigo Secreto</h1>
     <p class="sub">Um sorteio, onze participantes e nenhuma repetição.</p>
   </header>
+
   <section class="panel">
+
+    <!-- Seleção do participante -->
     <div id="setup">
+
       <label for="person">Quem está acessando?</label>
+
       <select id="person">
         <option value="">Selecione seu nome</option>
-        <option>Akashi</option><option>Foxy</option><option>Orlando</option>
-        <option>Hekate</option><option>Deli</option><option>Satoru</option>
-        <option>Kito</option><option>Aleff</option><option>S</option>
-        <option>Pefull</option><option>Leal</option>
+        <option>Akashi</option>
+        <option>Foxy</option>
+        <option>Orlando</option>
+        <option>Hekate</option>
+        <option>Deli</option>
+        <option>Satoru</option>
+        <option>Kito</option>
+        <option>Aleff</option>
+        <option>S</option>
+        <option>Pefull</option>
+        <option>Leal</option>
       </select>
-      <p class="hint">Escolha sua identidade para consultar sua participação no sorteio.</p>
-      <button id="continue" disabled>Continuar</button>
+
+      <p class="hint">
+        Escolha sua identidade para consultar sua participação no sorteio.
+      </p>
+
+      <button id="continue" disabled>
+        Continuar
+      </button>
+
     </div>
 
+    <!-- Área do sorteio -->
     <div id="draw" class="hidden">
+
       <p id="welcome" class="hint"></p>
+
       <div id="available-wrap">
-        <p class="remaining-title">Nomes ainda disponíveis</p>
-        <div id="available" class="chips"></div>
-        <p class="hint">Seu próprio nome não pode ser sorteado. O resultado será exibido apenas nesta tela.</p>
-        <button id="draw-button">Revelar meu amigo secreto</button>
+
+        <p class="hint">
+          Seu sorteio está pronto. Clique no botão abaixo para descobrir quem você tirou.
+        </p>
+
+        <p class="hint">
+          Os nomes disponíveis não serão exibidos. Seu próprio nome não pode ser sorteado.
+        </p>
+
+        <button id="draw-button">
+          Revelar meu amigo secreto
+        </button>
+
       </div>
+
+      <!-- Resultado individual -->
       <div id="result" class="result hidden" aria-live="polite">
-        <div class="eyebrow">Seu amigo secreto é</div>
+
+        <div class="eyebrow">
+          Seu amigo secreto é
+        </div>
+
         <div id="result-name" class="name"></div>
-        <p>Não conte a ninguém! Mantenha seu resultado em segredo.</p>
+
+        <p>
+          Não conte a ninguém! Mantenha seu resultado em segredo.
+        </p>
+
       </div>
+
     </div>
 
+    <!-- Sorteio finalizado -->
     <div id="finished" class="done hidden">
+
       <strong>Sorteio concluído!</strong>
-      <p class="hint">Todos os participantes já realizaram seus sorteios. Não há nomes restantes.</p>
+
+      <p class="hint">
+        Todos os participantes já realizaram seus sorteios.
+        Não há nomes restantes.
+      </p>
+
     </div>
+
     <div id="status" class="status" role="status"></div>
-    <div class="notice">Importante: todos devem acessar este mesmo endereço. Os resultados e os nomes já sorteados ficam sincronizados entre os dispositivos.</div>
+
+    <div class="notice">
+      Importante: todos devem acessar este mesmo endereço.
+      Os resultados e os nomes já sorteados ficam sincronizados entre os dispositivos.
+    </div>
+
   </section>
-  <footer>Amigo Secreto • Sorteio compartilhado</footer>
+
+  <footer>
+    Amigo Secreto • Sorteio compartilhado
+  </footer>
+
 </main>
+
 <script>
 (() => {
-  // Preencha estes dois valores após criar o projeto no Supabase.
+
   const SUPABASE_URL = "https://cfrrpfmaqqororhzznai.supabase.co";
+
   const SUPABASE_ANON_KEY = "sb_publishable_tNL2VoenCCg__TNcf75U4w_mTNBUi6a";
 
   const $ = (id) => document.getElementById(id);
-  const setup = $("setup"), draw = $("draw"), finished = $("finished");
-  const person = $("person"), continueBtn = $("continue"), drawBtn = $("draw-button");
-  let client = null, selected = "";
 
-  const status = (message = "") => $("status").textContent = message;
-  const show = (element) => element.classList.remove("hidden");
-  const hide = (element) => element.classList.add("hidden");
+  const setup = $("setup");
+  const draw = $("draw");
+  const finished = $("finished");
 
-  if (SUPABASE_URL.startsWith("COLE_") || SUPABASE_ANON_KEY.startsWith("COLE_")) {
-    status("Configuração pendente: adicione a URL e a chave pública do Supabase neste arquivo.");
+  const person = $("person");
+  const continueBtn = $("continue");
+  const drawBtn = $("draw-button");
+
+  let client = null;
+  let selected = "";
+
+  const status = (message = "") => {
+    $("status").textContent = message;
+  };
+
+  const show = (element) => {
+    element.classList.remove("hidden");
+  };
+
+  const hide = (element) => {
+    element.classList.add("hidden");
+  };
+
+  // Inicialização do Supabase
+  if (!window.supabase || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
+
+    status("Não foi possível carregar a configuração do Supabase.");
+
     continueBtn.disabled = true;
+
     return;
   }
 
-  client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  person.addEventListener("change", () => continueBtn.disabled = !person.value);
+  client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
 
-  continueBtn.addEventListener("click", async () => {
-    selected = person.value;
-    if (!selected) return;
-    continueBtn.disabled = true;
-    status("Consultando o sorteio...");
-    const { data, error } = await client.rpc("get_draw_state", { p_name: selected });
-    if (error) { status("Não foi possível consultar o sorteio. Confira a configuração do banco."); continueBtn.disabled = false; return; }
+  // Habilita o botão após selecionar um participante
+  person.addEventListener("change", () => {
 
-    hide(setup);
-    $("welcome").textContent = `Participante: ${selected}`;
-    if (data.already_drawn) {
-      hide($("available-wrap"));
-      $("result-name").textContent = data.result;
-      show($("result"));
-    } else if (data.remaining.length === 0) {
-      hide(draw);
-      show(finished);
-    } else {
-      $("available").replaceChildren(...data.remaining.map(name => {
-        const span = document.createElement("span");
-        span.className = "chip";
-        span.textContent = name;
-        return span;
-      }));
-      show(draw);
-    }
-    status(`${data.total_drawn} de 11 participantes já sortearam.`);
+    continueBtn.disabled = !person.value;
+
   });
 
-  drawBtn.addEventListener("click", async () => {
-    drawBtn.disabled = true;
-    status("Realizando seu sorteio...");
-    const { data, error } = await client.rpc("draw_for", { p_name: selected });
+  // Consulta a situação do participante
+  continueBtn.addEventListener("click", async () => {
+
+    selected = person.value;
+
+    if (!selected) return;
+
+    continueBtn.disabled = true;
+
+    status("Consultando o sorteio...");
+
+    const { data, error } = await client.rpc(
+      "get_draw_state",
+      {
+        p_name: selected
+      }
+    );
+
     if (error) {
-      status(error.message.includes("already") ? "Este participante já realizou o sorteio." : "Não foi possível concluir. Atualize a página e tente novamente.");
-      drawBtn.disabled = false;
+
+      console.error("Erro ao consultar get_draw_state:", error);
+
+      status("Não foi possível consultar o sorteio. Confira a configuração do banco.");
+
+      continueBtn.disabled = false;
+
       return;
     }
-    $("result-name").textContent = data;
-    hide($("available-wrap"));
-    show($("result"));
-    const { data: state } = await client.rpc("get_draw_state", { p_name: selected });
-    status(state ? `${state.total_drawn} de 11 participantes já sortearam.` : "Sorteio realizado.");
+
+    hide(setup);
+
+    $("welcome").textContent = `Participante: ${selected}`;
+
+    // Participante já realizou o sorteio
+    if (data.already_drawn) {
+
+      hide($("available-wrap"));
+
+      $("result-name").textContent = data.result;
+
+      show($("result"));
+
+      show(draw);
+
+    }
+
+    // Todos os nomes já foram sorteados
+    else if (!data.remaining || data.remaining.length === 0) {
+
+      hide(draw);
+
+      show(finished);
+
+    }
+
+    // Participante ainda pode realizar o sorteio
+    else {
+
+      show(draw);
+
+    }
+
+    status(
+      `${data.total_drawn} de 11 participantes já sortearam.`
+    );
+
   });
+
+  // Realização do sorteio
+  drawBtn.addEventListener("click", async () => {
+
+    drawBtn.disabled = true;
+
+    status("Realizando seu sorteio...");
+
+    const { data, error } = await client.rpc(
+      "draw_for",
+      {
+        p_name: selected
+      }
+    );
+
+    if (error) {
+
+      console.error("Erro ao executar draw_for:", error);
+
+      status(
+        error.message && error.message.toLowerCase().includes("already")
+          ? "Este participante já realizou o sorteio."
+          : "Não foi possível concluir. Atualize a página e tente novamente."
+      );
+
+      drawBtn.disabled = false;
+
+      return;
+    }
+
+    // Exibe somente o resultado do participante atual
+    $("result-name").textContent = data;
+
+    hide($("available-wrap"));
+
+    show($("result"));
+
+    // Atualiza a quantidade de participantes que já sortearam
+    const { data: state, error: stateError } = await client.rpc(
+      "get_draw_state",
+      {
+        p_name: selected
+      }
+    );
+
+    if (stateError) {
+
+      console.error("Erro ao atualizar estado:", stateError);
+
+      status("Sorteio realizado.");
+
+    } else {
+
+      status(
+        `${state.total_drawn} de 11 participantes já sortearam.`
+      );
+
+    }
+
+  });
+
 })();
 </script>
+
 </body>
 </html>
